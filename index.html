@@ -4,159 +4,274 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEARORA | Everything Nearby</title>
+<meta name="theme-color" content="#1b2a5c">
+<title>NEARORA — Discover Everything Nearby</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#17213b}
-header{background:#14234c;color:white;padding:19px 17px}
-.logo{font-size:27px;font-weight:900;letter-spacing:2px}
-.logo span{color:#f6a623}
-header p{margin:5px 0 0;color:#d8def0;font-size:13px}
-main{max-width:950px;margin:auto;padding:16px}
-.hero{background:linear-gradient(135deg,#14234c,#263e79);color:white;padding:25px 19px;border-radius:17px}
-.hero h1{font-size:26px;margin:0 0 8px}
-.hero p{font-size:14px;color:#e0e6f5}
-.search{display:flex;gap:8px;margin-top:18px}
-input,select{padding:13px;border:1px solid #dce1eb;border-radius:9px;font-size:14px;min-width:0}
+:root{--navy:#1b2a5c;--gold:#f4aa35;--bg:#f5f7fc;--muted:#78839a}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#17213b}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--gold)}
+header small{color:#dce3f7}
+main{max-width:1100px;margin:auto;padding:17px}
+.hero{background:linear-gradient(130deg,#14234c,#344d8b);color:white;padding:28px 20px;border-radius:23px;position:relative;overflow:hidden;box-shadow:0 12px 30px #172b5830}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border:35px solid #ffffff12;border-radius:50%;right:-65px;top:-65px}
+.hero h1{font-size:30px;margin:0 0 9px;position:relative}
+.hero p{color:#e0e6f5;font-size:14px;line-height:1.6}
+.search{display:flex;gap:8px;margin-top:19px;position:relative;z-index:2}
+input,select{padding:14px;border:1px solid #e0e4ed;border-radius:12px;font-size:14px;min-width:0}
 input{flex:1}
-button{border:0;border-radius:9px;padding:12px 15px;background:#f3a528;color:#17213b;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.gps{width:100%;margin-top:12px;background:#fff;color:#17234b}
-.section{margin-top:23px}
-.section h2{font-size:19px}
-.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.cat{background:white;border:1px solid #e6e9f0;padding:13px 5px;border-radius:11px;text-align:center;font-size:13px;cursor:pointer}
-.cat.active{border:2px solid #f3a528;background:#fff9ed}
+button{border:0;border-radius:11px;padding:13px 16px;background:var(--gold);color:#17213b;font-weight:bold;cursor:pointer;transition:.2s}
+button:active{transform:scale(.96)}
+.gps{width:100%;margin-top:12px;background:white;color:var(--navy)}
+.section{margin-top:27px}
+.section h2{font-size:20px;margin-bottom:13px}
+.sub{color:var(--muted);font-size:13px;margin-top:-7px;margin-bottom:15px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{background:white;border:1px solid #e6eaf2;padding:15px 5px;border-radius:15px;text-align:center;font-size:12px;cursor:pointer;transition:.25s;box-shadow:0 3px 12px #1b2a5c08}
+.cat .emoji{display:block;font-size:25px;margin-bottom:7px}
+.cat.active{border:2px solid var(--gold);background:#fff9ed;transform:translateY(-3px)}
+.cat:active{transform:scale(.96)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:19px}
+.stat{background:white;border-radius:14px;padding:13px 7px;text-align:center;box-shadow:0 4px 15px #1b2a5c0b}
+.stat strong{display:block;color:var(--navy);font-size:21px}
+.stat span{font-size:11px;color:var(--muted)}
+.pump{background:linear-gradient(120deg,#fff,#fff6e6);border:1px solid #f4d9a6;padding:18px;border-radius:17px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pump h3{margin:0 0 5px;font-size:17px}
+.pump p{margin:0;color:var(--muted);font-size:12px}
+.pump .icon{font-size:37px}
 .controls{display:flex;gap:9px;flex-wrap:wrap}
-#map{height:310px;border-radius:14px;margin-top:12px;z-index:1}
-.status{padding:13px;background:#eaf0ff;border-radius:10px;margin-top:13px;font-size:13px}
-.results{display:grid;gap:11px;margin-top:12px}
-.place{background:white;border:1px solid #e7eaf1;border-radius:12px;padding:15px}
-.place h3{margin:0 0 6px;font-size:16px}
-.muted{font-size:13px;color:#65708a}
-.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.actions a{background:#14234c;color:white;text-decoration:none;padding:9px 12px;border-radius:8px;font-size:12px}
-footer{text-align:center;padding:25px;color:#71809b;font-size:12px}
-@media(min-width:650px){.categories{grid-template-columns:repeat(6,1fr)}}
+.controls select{flex:1;background:white}
+#map{height:330px;border-radius:17px;margin-top:13px;z-index:1;border:1px solid #e2e6ef}
+.status{padding:14px;background:#eaf0ff;border-radius:12px;margin-top:13px;font-size:13px;line-height:1.5}
+.results{display:grid;grid-template-columns:1fr;gap:13px;margin-top:15px}
+.place{background:white;border:1px solid #e8ebf2;border-radius:17px;overflow:hidden;box-shadow:0 5px 17px #1b2a5c0a;animation:appear .4s ease both}
+.place img{width:100%;height:165px;object-fit:cover;background:#e9edf5}
+.place-content{padding:14px}
+.place h3{margin:0 0 7px;font-size:17px}
+.muted{font-size:12px;color:var(--muted);line-height:1.6}
+.tag{display:inline-block;background:#eef2ff;color:var(--navy);padding:5px 9px;border-radius:20px;font-size:11px;margin:5px 3px 0 0}
+.actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.actions a{background:var(--navy);color:white;text-decoration:none;padding:10px 12px;border-radius:9px;font-size:12px}
+.actions button{padding:10px 12px;font-size:12px}
+.empty{background:white;padding:25px;text-align:center;border-radius:15px;color:var(--muted);font-size:14px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.feature{background:white;padding:17px;border-radius:16px;box-shadow:0 4px 15px #1b2a5c09}
+.feature .emoji{font-size:26px}
+.feature h3{font-size:14px;margin:10px 0 5px}
+.feature p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+footer{text-align:center;padding:30px 15px;color:var(--muted);font-size:12px}
+.bottom{display:none}
+@keyframes appear{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:650px){
+ main{padding:25px}
+ .categories{grid-template-columns:repeat(6,1fr)}
+ .results{grid-template-columns:repeat(2,1fr)}
+ .feature-grid{grid-template-columns:repeat(4,1fr)}
+ .hero{padding:40px}
+ .hero h1{font-size:37px}
+}
+@media(max-width:420px){
+ .hero h1{font-size:25px}
+ .search button{padding:11px}
+ .pump{padding:14px}
+}
 </style>
 </head>
+
 <body>
 <header>
- <div class="logo">NEAR<span>ORA</span></div>
- <p>Discover everything around you.</p>
+ <div>
+  <div class="logo">NEAR<span>ORA</span></div>
+  <small>Discover everything nearby.</small>
+ </div>
+ <div>🌐 <small>Explore</small></div>
 </header>
+
 <main>
- <section class="hero">
-  <h1>Find Everything Nearby</h1>
-  <p>Discover local places, services and facilities around you.</p>
-  <div class="search">
-   <input id="locationInput" placeholder="Enter city, area or pincode">
-   <button onclick="manualSearch()">Search</button>
-  </div>
-  <button class="gps" onclick="getGPS()">◎ Use My Live Location</button>
- </section>
 
- <section class="section">
-  <h2>Explore Categories</h2>
-  <div class="categories" id="categories">
-   <div class="cat active" data-cat="all">🌐 All</div>
-   <div class="cat" data-cat="restaurant">🍽️ Restaurants</div>
-   <div class="cat" data-cat="hospital">🏥 Hospitals</div>
-   <div class="cat" data-cat="pharmacy">💊 Medical</div>
-   <div class="cat" data-cat="hotel">🏨 Hotels</div>
-   <div class="cat" data-cat="shop">🛍️ Shops</div>
-   <div class="cat" data-cat="school">🎓 Education</div>
-   <div class="cat" data-cat="fuel">⛽ Petrol Pumps</div>
-   <div class="cat" data-cat="bank">🏦 Banks</div>
-   <div class="cat" data-cat="atm">💳 ATM</div>
-   <div class="cat" data-cat="hostel">🛏️ Hostels</div>
-   <div class="cat" data-cat="beauty">💇 Beauty</div>
-  </div>
- </section>
+<section class="hero">
+ <h1>Find Everything Nearby</h1>
+ <p>Explore places, discover local services and find what you need around you.</p>
+ <div class="search">
+  <input id="locationInput" placeholder="Enter city, area or pincode">
+  <button onclick="manualSearch()">Search</button>
+ </div>
+ <button class="gps" onclick="getGPS()">◎ Use My Live Location</button>
+</section>
 
- <section class="section">
-  <h2>Nearby Search</h2>
-  <div class="controls">
-   <select id="radius">
-    <option value="1000">Within 1 km</option>
-    <option value="3000">Within 3 km</option>
-    <option value="5000" selected>Within 5 km</option>
-    <option value="10000">Within 10 km</option>
-    <option value="25000">Within 25 km</option>
-   </select>
-   <button onclick="findNearby()">Find Places</button>
+<div class="stats">
+ <div class="stat"><strong id="totalCount">0</strong><span>Places found</span></div>
+ <div class="stat"><strong id="pumpCount">0</strong><span>Petrol pumps</span></div>
+ <div class="stat"><strong id="rangeText">5 KM</strong><span>Search radius</span></div>
+</div>
+
+<section class="section">
+ <h2>Explore Categories</h2>
+ <p class="sub">What are you looking for today?</p>
+ <div class="categories" id="categories">
+  <div class="cat active" data-cat="all"><span class="emoji">🌐</span>All</div>
+  <div class="cat" data-cat="restaurant"><span class="emoji">🍽️</span>Restaurants</div>
+  <div class="cat" data-cat="hospital"><span class="emoji">🏥</span>Hospitals</div>
+  <div class="cat" data-cat="pharmacy"><span class="emoji">💊</span>Medical</div>
+  <div class="cat" data-cat="hotel"><span class="emoji">🏨</span>Hotels</div>
+  <div class="cat" data-cat="shop"><span class="emoji">🛍️</span>Shops</div>
+  <div class="cat" data-cat="school"><span class="emoji">🎓</span>Education</div>
+  <div class="cat" data-cat="fuel"><span class="emoji">⛽</span>Petrol Pumps</div>
+  <div class="cat" data-cat="bank"><span class="emoji">🏦</span>Banks</div>
+  <div class="cat" data-cat="atm"><span class="emoji">💳</span>ATM</div>
+  <div class="cat" data-cat="hostel"><span class="emoji">🛏️</span>Hostels</div>
+  <div class="cat" data-cat="beauty"><span class="emoji">💇</span>Beauty</div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="pump">
+  <div>
+   <h3>⛽ Petrol Pump Finder</h3>
+   <p>Find nearby fuel stations and check their distance.</p>
+   <div style="margin-top:10px;font-weight:bold;color:#1b2a5c" id="pumpSummary">Find petrol pumps near you</div>
   </div>
-  <div id="map"></div>
-  <div class="status" id="status">Allow location access or search your city/area to get started.</div>
-  <div class="results" id="results"></div>
- </section>
+  <div class="icon">⛽</div>
+ </div>
+ <button style="width:100%;margin-top:10px" onclick="searchPumps()">Find Petrol Pumps Near Me</button>
+</section>
+
+<section class="section">
+ <h2>Nearby Discovery</h2>
+ <p class="sub">Choose your search distance and explore the map.</p>
+ <div class="controls">
+  <select id="radius">
+   <option value="1000">Within 1 km</option>
+   <option value="3000">Within 3 km</option>
+   <option value="5000" selected>Within 5 km</option>
+   <option value="10000">Within 10 km</option>
+   <option value="25000">Within 25 km</option>
+  </select>
+  <button onclick="findNearby()">Find Places</button>
+ </div>
+ <div id="map"></div>
+ <div class="status" id="status">Allow location access or search your city/area to get started.</div>
+ <div class="results" id="results"></div>
+</section>
+
+<section class="section">
+ <h2>More to Explore</h2>
+ <p class="sub">Discover useful places and services around you.</p>
+ <div class="feature-grid">
+  <div class="feature"><span class="emoji">🛏️</span><h3>Hostel & Rooms</h3><p>Find accommodation and nearby stays.</p></div>
+  <div class="feature"><span class="emoji">🚑</span><h3>Emergency Help</h3><p>Discover nearby hospitals and medical services.</p></div>
+  <div class="feature"><span class="emoji">🧭</span><h3>Easy Navigation</h3><p>Get directions to places on the map.</p></div>
+  <div class="feature"><span class="emoji">🏪</span><h3>Local Businesses</h3><p>Discover shops and services in your area.</p></div>
+ </div>
+</section>
+
 </main>
-<footer>NEARORA · Discover more. Find nearby.</footer>
+
+<footer>
+ <div class="logo" style="color:#1b2a5c">NEAR<span>ORA</span></div>
+ Discover more. Find nearby.<br><br>
+ Map data © OpenStreetMap contributors.
+</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 let map=L.map('map').setView([26.7606,83.3732],12);
+
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
  attribution:'© OpenStreetMap contributors'
 }).addTo(map);
 
-let userMarker=null,markers=[],current=null,category='all',places=[];
+let userMarker=null,markers=[],current=null;
+let category='all',places=[],busy=false;
 
-function say(message){
- document.getElementById('status').textContent=message;
+const filters={
+ restaurant:'["amenity"="restaurant"]',
+ hospital:'["amenity"="hospital"]',
+ pharmacy:'["amenity"="pharmacy"]',
+ hotel:'["tourism"="hotel"]',
+ shop:'["shop"]',
+ school:'["amenity"="school"]',
+ fuel:'["amenity"="fuel"]',
+ bank:'["amenity"="bank"]',
+ atm:'["amenity"="atm"]',
+ hostel:'["tourism"="hostel"]',
+ beauty:'["shop"="beauty"]'
+};
+
+const photos={
+ restaurant:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700',
+ hospital:'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=700',
+ pharmacy:'https://images.unsplash.com/photo-1576602976047-174e57a47881?w=700',
+ hotel:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=700',
+ shop:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=700',
+ school:'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=700',
+ fuel:'https://images.unsplash.com/photo-1545262810-77515befe149?w=700',
+ bank:'https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?w=700',
+ atm:'https://images.unsplash.com/photo-1601597111158-2fceff292cdc?w=700',
+ hostel:'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=700',
+ beauty:'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=700',
+ all:'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=700'
+};
+
+function say(t){
+ document.getElementById('status').textContent=t;
 }
+
 function distance(a,b,c,d){
  const R=6371,rad=x=>x*Math.PI/180;
  const x=rad(c-a),y=rad(d-b);
- const z=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;
+ const z=Math.sin(x/2)**2+
+ Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;
  return 2*R*Math.asin(Math.sqrt(z));
 }
+
 function setLocation(lat,lon,label){
  current={lat,lon};
  if(userMarker)map.removeLayer(userMarker);
- userMarker=L.marker([lat,lon]).addTo(map).bindPopup('Your selected location').openPopup();
+ userMarker=L.marker([lat,lon]).addTo(map)
+ .bindPopup('Your selected location').openPopup();
  map.setView([lat,lon],14);
- say('Location selected: '+label+'. Now tap Find Places.');
+ say('Location selected: '+label+'. Now find nearby places.');
 }
+
 function getGPS(){
  if(!navigator.geolocation){
-  say('GPS is not supported by this browser. Use manual search.');
+  say('GPS not supported. Please search your area manually.');
   return;
  }
- say('Requesting your phone location...');
+ say('Getting your live location...');
  navigator.geolocation.getCurrentPosition(
-  p=>{setLocation(p.coords.latitude,p.coords.longitude,'Your live GPS location');},
-  e=>say('Could not get location: '+e.message+'. Please allow location permission or use manual search.'),
+  p=>{
+   setLocation(p.coords.latitude,p.coords.longitude,'Live GPS');
+   findNearby();
+  },
+  e=>say('Location permission denied or unavailable. Please allow GPS or search manually.'),
   {enableHighAccuracy:true,timeout:20000,maximumAge:0}
  );
 }
+
 async function manualSearch(){
  const q=document.getElementById('locationInput').value.trim();
  if(!q){say('Please enter a city, area or pincode.');return;}
  say('Searching location...');
  try{
-  const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q);
-  const r=await fetch(url);
-  if(!r.ok)throw Error('Location service unavailable');
+  const r=await fetch(
+   'https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)
+  );
+  if(!r.ok)throw Error();
   const data=await r.json();
-  if(!data.length){say('Location not found. Try another area or pincode.');return;}
+  if(!data.length){say('Location not found. Try another search.');return;}
   setLocation(Number(data[0].lat),Number(data[0].lon),data[0].display_name);
- }catch(e){say('Location search failed. Please try again.');}
+  findNearby();
+ }catch(e){
+  say('Location search unavailable. Please try again.');
+ }
 }
-const filters={
- restaurant:'amenity=restaurant',
- hospital:'amenity=hospital',
- pharmacy:'amenity=pharmacy',
- hotel:'tourism=hotel',
- shop:'shop',
- school:'amenity=school',
- fuel:'amenity=fuel',
- bank:'amenity=bank',
- atm:'amenity=atm',
- hostel:'tourism=hostel',
- beauty:'shop=beauty'
-};
+
 document.getElementById('categories').addEventListener('click',e=>{
  const el=e.target.closest('.cat');
  if(!el)return;
@@ -165,56 +280,199 @@ document.getElementById('categories').addEventListener('click',e=>{
  category=el.dataset.cat;
  if(current)findNearby();
 });
-async function findNearby(){
- if(!current){say('First allow GPS or search your area.');return;}
- const radius=Number(document.getElementById('radius').value);
- const condition=category==='all'
- ? 'nwr(around:'+radius+','+current.lat+','+current.lon+')[name];'
- : 'nwr(around:'+radius+','+current.lat+','+current.lon+')['+filters[category]+'][name];';
- const query='[out:json][timeout:25];('+condition+')out center tags;';
- say('Finding nearby places. Please wait...');
- document.getElementById('results').innerHTML='';
- markers.forEach(m=>map.removeLayer(m));markers=[];
- try{
-  const response=await fetch('https://overpass-api.de/api/interpreter',{
-   method:'POST',body:query
-  });
-  if(!response.ok)throw Error('Nearby places service is busy');
-  const data=await response.json();
-  places=data.elements.map(p=>{
-   const lat=p.lat??p.center?.lat,lon=p.lon??p.center?.lon;
-   if(lat==null||lon==null)return null;
-   return {...p,lat,lon,dist:distance(current.lat,current.lon,lat,lon)};
-  }).filter(p=>p&&p.dist<=radius/1000).sort((a,b)=>a.dist-b.dist);
-  renderPlaces();
- }catch(e){say('Nearby search is temporarily unavailable. Please try again later.');}
-}
-function renderPlaces(){
- const box=document.getElementById('results');
- if(!places.length){
-  say('No matching places found in this radius. Try another category or increase distance.');
+
+document.getElementById('radius').addEventListener('change',()=>{
+ document.getElementById('rangeText').textContent=
+ Number(document.getElementById('radius').value)/1000+' KM';
+ if(current)findNearby();
+});
+
+async function searchPumps(){
+ category='fuel';
+ document.querySelectorAll('.cat').forEach(x=>{
+  x.classList.toggle('active',x.dataset.cat==='fuel');
+ });
+ if(!current){
+  getGPS();
   return;
  }
- say(places.length+' places found. Data provided by OpenStreetMap contributors.');
- places.forEach(p=>{
-  const name=p.tags.name||'Unnamed place';
-  const marker=L.marker([p.lat,p.lon]).addTo(map).bindPopup(name);
+ await findNearby();
+}
+
+async function findNearby(){
+ if(!current){say('First allow GPS or search your area.');return;}
+ if(busy)return;
+
+ busy=true;
+ const radius=Number(document.getElementById('radius').value);
+ const condition=category==='all'
+ ? '[name]'
+ : filters[category];
+
+ const query=
+ '[out:json][timeout:35];('+
+ 'node(around:'+radius+','+current.lat+','+current.lon+')'+condition+';'+
+ 'way(around:'+radius+','+current.lat+','+current.lon+')'+condition+';'+
+ 'relation(around:'+radius+','+current.lat+','+current.lon+')'+condition+';'+
+ ');out center tags;';
+
+ say('Finding nearby places...');
+ document.getElementById('results').innerHTML='';
+
+ markers.forEach(m=>map.removeLayer(m));
+ markers=[];
+ places=[];
+
+ const endpoints=[
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter'
+ ];
+
+ try{
+  let data=null;
+  for(const endpoint of endpoints){
+   try{
+    const response=await fetch(endpoint,{
+     method:'POST',
+     headers:{'Content-Type':'application/x-www-form-urlencoded'},
+     body:'data='+encodeURIComponent(query)
+    });
+    if(!response.ok)continue;
+    data=await response.json();
+    break;
+   }catch(e){}
+  }
+
+  if(!data)throw Error('Map data services unavailable');
+
+  const seen=new Set();
+
+  places=data.elements.map(p=>{
+   const lat=p.lat??p.center?.lat;
+   const lon=p.lon??p.center?.lon;
+   if(lat==null||lon==null)return null;
+
+   const key=p.type+'-'+p.id;
+   if(seen.has(key))return null;
+   seen.add(key);
+
+   return {
+    ...p,lat,lon,
+    dist:distance(current.lat,current.lon,lat,lon)
+   };
+  }).filter(p=>p&&p.dist<=radius/1000)
+    .sort((a,b)=>a.dist-b.dist);
+
+  renderPlaces();
+
+ }catch(e){
+  say('Nearby search is temporarily unavailable. Please try again later.');
+ }finally{
+  busy=false;
+ }
+}
+
+function getType(p){
+ const t=p.tags;
+ if(t.amenity==='fuel')return 'Petrol Pump';
+ return t.amenity||t.shop||t.tourism||'Local Place';
+}
+
+function renderPlaces(){
+ const box=document.getElementById('results');
+ box.innerHTML='';
+
+ const pumpTotal=places.filter(p=>p.tags.amenity==='fuel').length;
+ document.getElementById('totalCount').textContent=places.length;
+ document.getElementById('pumpCount').textContent=pumpTotal;
+ document.getElementById('pumpSummary').textContent=
+ pumpTotal+' petrol pumps found in selected radius';
+
+ if(!places.length){
+  say('No matching places found. Try increasing the distance.');
+  box.innerHTML='<div class="empty">📍 No places found. Try another category or distance.</div>';
+  return;
+ }
+
+ say(places.length+' places found. Map data may not include every local business.');
+
+ places.forEach((p,i)=>{
+  const name=p.tags.name||getType(p);
+  const type=getType(p);
+
+  const marker=L.marker([p.lat,p.lon]).addTo(map)
+   .bindPopup('<b>'+escapeHTML(name)+'</b><br>'+p.dist.toFixed(2)+' km away');
+
   markers.push(marker);
-  const address=[p.tags['addr:street'],p.tags['addr:city']].filter(Boolean).join(', ');
-  const card=document.createElement('div');
+
+  const card=document.createElement('article');
   card.className='place';
-  const title=document.createElement('h3');title.textContent=name;
-  const detail=document.createElement('div');detail.className='muted';
-  detail.textContent=(p.tags.amenity||p.tags.shop||p.tags.tourism||'Local place')+' · '+p.dist.toFixed(2)+' km away'+(address?' · '+address:'');
-  const actions=document.createElement('div');actions.className='actions';
+
+  const img=document.createElement('img');
+  img.src=photos[category==='all'?'all':category]||photos.all;
+  img.alt=type;
+  img.loading='lazy';
+
+  const content=document.createElement('div');
+  content.className='place-content';
+
+  const title=document.createElement('h3');
+  title.textContent=name;
+
+  const detail=document.createElement('div');
+  detail.className='muted';
+
+  const address=[
+   p.tags['addr:street'],
+   p.tags['addr:suburb'],
+   p.tags['addr:city']
+  ].filter(Boolean).join(', ');
+
+  detail.textContent=type+' · '+p.dist.toFixed(2)+' km away'+
+   (address?' · '+address:'');
+
+  const tag=document.createElement('span');
+  tag.className='tag';
+  tag.textContent=type;
+
+  const actions=document.createElement('div');
+  actions.className='actions';
+
   const link=document.createElement('a');
   link.href='https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lon;
-  link.target='_blank';link.rel='noopener';link.textContent='Get Directions';
-  actions.appendChild(link);
-  card.append(title,detail,actions);box.appendChild(card);
+  link.target='_blank';
+  link.rel='noopener';
+  link.textContent='Get Directions';
+
+  const view=document.createElement('button');
+  view.textContent='View on Map';
+  view.onclick=()=>{
+   map.setView([p.lat,p.lon],17);
+   marker.openPopup();
+   document.getElementById('map').scrollIntoView({behavior:'smooth'});
+  };
+
+  actions.append(link,view);
+  content.append(title,detail,tag,actions);
+  card.append(img,content);
+  box.appendChild(card);
  });
+
+ if(markers.length){
+  const group=L.featureGroup(markers);
+  map.fitBounds(group.getBounds().pad(.15));
+  if(userMarker)userMarker.addTo(map);
+ }
 }
-document.getElementById('radius').addEventListener('change',()=>{if(current)findNearby();});
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
 </script>
 </body>
 </html>
+
+     
